@@ -850,7 +850,7 @@ def check_cor(x, n_obs=None):
 
 
 def find_ncomponents_pca(x, n_obs=None, n_iter=10,
-                         figsize=(10,10)):
+                         figsize=(10,10), state=None):
     """investigate the number of significant components 
     using PCA
     
@@ -869,7 +869,7 @@ def find_ncomponents_pca(x, n_obs=None, n_iter=10,
     n_features = x.shape[1]
     isCorrelation, c, n_obs = check_cor(x, n_obs)
     if isCorrelation:
-        x = create_mat_from_cor(c, n_samples=n_obs, state=None)
+        x = create_mat_from_cor(c, n_samples=n_obs, state=state)
     
     '''calc PCA eigen values'''
     w = get_eigval(x, n_features)
