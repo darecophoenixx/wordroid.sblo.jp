@@ -952,7 +952,37 @@ def cor_smooth(cor_mat, tol=10e-12):
         return new_cor
     return cor_mat
 
-
+def cor_smooth2(cor_mat, tol=10e-12):
+    """smooth a non-positive definite correlation matrix 
+    to make it positive definite
+    
+    Parameters
+    ----------
+    .
+        cor_mat (ndarray of shape (n_features, n_features))
+            correlation matirx to process
+        
+        tol (float)
+            the minimum acceptable eigenvalue
+        
+    Returns
+    -------
+    ndarray of shape (n_features, n_features)
+        the smoothed correlation matrix if smoothing was 
+        in fact necessary
+    """
+    cor_mat = np.asarray(cor_mat, dtype=np.float64)
+    w, v = np.linalg.eigh(cor_mat)
+    if w.min() < tol:
+        w[w < tol] = tol * 100
+        nvar = cor_mat.shape[0]
+        tot = w.sum()
+        w2 = w * nvar / tot
+        new_cor = v.dot(np.diag(w2)).dot(v.T)
+        d = np.sqrt(np.diag(new_cor)).reshape((nvar,1))
+        new_cor = new_cor / d / d.T
+        return new_cor
+    return cor_mat
 
 
 
