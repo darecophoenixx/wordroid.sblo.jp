@@ -198,9 +198,9 @@ class WD2vec(object):
             return lr
         
         lr_scheduler = LearningRateScheduler(lr_schedule)
-        #eraly_stopping = EarlyStopping(monitor='loss', patience=3, min_delta=0.00001)
-        #callbacks = [eraly_stopping, lr_scheduler]
-        callbacks = [lr_scheduler]
+        early_stopping = EarlyStopping(monitor='loss', patience=3, min_delta=0.00001)
+        callbacks = [early_stopping, lr_scheduler]
+        #callbacks = [lr_scheduler]
         callbacks = callbacks + callbacks2
         res2 = model.fit(np.arange(self.X_df.shape[0]), self.X_df.values,
                          batch_size=batch_size,
