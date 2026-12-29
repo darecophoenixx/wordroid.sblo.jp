@@ -494,8 +494,10 @@ class WordAndDoc2vecNet(nn.Module):
         self.sigma2 = sigma2
         self.stop_training = False
 
-        self.user_embedding = nn.Embedding(num_user, num_features)
-        self.prod_embedding = nn.Embedding(num_product, num_features)
+        use_sparse = (gamma <= 0.0)
+        self.sparse = use_sparse
+        self.user_embedding = nn.Embedding(num_user, num_features, sparse=use_sparse)
+        self.prod_embedding = nn.Embedding(num_product, num_features, sparse=use_sparse)
 
         nn.init.uniform_(self.user_embedding.weight, -embeddings_val, embeddings_val)
         nn.init.uniform_(self.prod_embedding.weight, -embeddings_val, embeddings_val)
@@ -685,7 +687,10 @@ class WordAndDoc2vec(object):
             num_workers=num_workers,
         )
 
-        optimizer = torch.optim.Adam(self.model.parameters(), lr=lr0)
+        if getattr(self.model, 'sparse', False):
+            optimizer = torch.optim.SparseAdam(self.model.parameters(), lr=lr0, eps=1e-7)
+        else:
+            optimizer = torch.optim.Adam(self.model.parameters(), lr=lr0, eps=1e-7)
         optimizer.learning_rate = _LRProxy(optimizer)
         self.model.optimizer = optimizer
         self.model.stop_training = False
